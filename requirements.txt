@@ -1,0 +1,9 @@
+# Danh sách các thư viện Python cần thiết cho dự án
+# Cài đặt bằng lệnh: pip install -r requirements.txt
+
+# Selenium để điều khiển trình duyệt và detect elements
+selenium>=4.15.0
+webdriver-manager>=4.0.0
+
+# PyInstaller để build file exe
+pyinstaller>=6.0.0
