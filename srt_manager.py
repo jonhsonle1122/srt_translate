@@ -49,9 +49,10 @@ class SRTManagerApp:
         self.create_widgets()
         
     def create_widgets(self):
-        # Frame chứa nút chọn folder và dropdown ngôn ngữ
+        # Frame chứa nút chọn folder và dropdown ngôn ngữ (dùng grid để đường dẫn dài không đẩy nút)
         top_frame = ttk.Frame(self.root, padding="10")
         top_frame.pack(fill=tk.X)
+        top_frame.columnconfigure(1, weight=1, minsize=80)  # Cột đường dẫn folder: co giãn, không đẩy nút
         
         # Nút chọn folder
         self.btn_select_folder = ttk.Button(
@@ -59,19 +60,43 @@ class SRTManagerApp:
             text="Chọn folder chứa file SRT",
             command=self.select_folder
         )
-        self.btn_select_folder.pack(side=tk.LEFT, padx=5)
+        self.btn_select_folder.grid(row=0, column=0, padx=(0, 5), sticky=tk.W)
         
-        # Label hiển thị đường dẫn folder
+        # Label hiển thị đường dẫn folder (giới hạn độ rộng, rút gọn khi dài)
         self.label_folder = ttk.Label(
             top_frame,
             text="Chưa chọn folder",
             foreground="gray"
         )
-        self.label_folder.pack(side=tk.LEFT, padx=10)
+        self.label_folder.grid(row=0, column=1, padx=5, sticky=tk.W)
+        
+        # Nút chọn tất cả file trong bảng
+        self.btn_select_all = ttk.Button(
+            top_frame,
+            text="Chọn tất cả",
+            command=self.select_all_files
+        )
+        self.btn_select_all.grid(row=0, column=2, padx=5, sticky=tk.W)
+        
+        # Nút bỏ chọn tất cả file trong bảng
+        self.btn_deselect_all = ttk.Button(
+            top_frame,
+            text="Bỏ chọn tất cả",
+            command=self.deselect_all_files
+        )
+        self.btn_deselect_all.grid(row=0, column=3, padx=5, sticky=tk.W)
+        
+        # Nút đổi tên file
+        self.btn_rename_files = ttk.Button(
+            top_frame,
+            text="Đổi tên file",
+            command=self.rename_selected_files
+        )
+        self.btn_rename_files.grid(row=0, column=4, padx=5, sticky=tk.W)
         
         # Dropdown ngôn ngữ
         lang_frame = ttk.Frame(top_frame)
-        lang_frame.pack(side=tk.RIGHT, padx=5)
+        lang_frame.grid(row=0, column=5, padx=5, sticky=tk.E)
         
         ttk.Label(lang_frame, text="Lọc theo ngôn ngữ:").pack(side=tk.LEFT, padx=5)
         
@@ -81,48 +106,25 @@ class SRTManagerApp:
             textvariable=self.language_var,
             values=["Tất cả"],
             state="readonly",
-            width=15
+            width=12
         )
         self.language_combo.pack(side=tk.LEFT, padx=5)
         self.language_combo.bind("<<ComboboxSelected>>", self.on_language_change)
         
-        # Nút chọn tất cả file trong bảng
-        self.btn_select_all = ttk.Button(
-            top_frame,
-            text="Chọn tất cả",
-            command=self.select_all_files
-        )
-        self.btn_select_all.pack(side=tk.LEFT, padx=5)
-        
-        # Nút bỏ chọn tất cả file trong bảng
-        self.btn_deselect_all = ttk.Button(
-            top_frame,
-            text="Bỏ chọn tất cả",
-            command=self.deselect_all_files
-        )
-        self.btn_deselect_all.pack(side=tk.LEFT, padx=5)
-        
-        # Nút đổi tên file
-        self.btn_rename_files = ttk.Button(
-            top_frame,
-            text="Đổi tên file",
-            command=self.rename_selected_files
-        )
-        self.btn_rename_files.pack(side=tk.LEFT, padx=5)
-        
-        # Frame chứa ô nhập URL và nút Mở trang
+        # Frame chứa ô nhập URL và nút Mở trang (dùng grid để ô URL không đẩy mất nút)
         url_frame = ttk.Frame(self.root, padding="10")
         url_frame.pack(fill=tk.X)
+        url_frame.columnconfigure(1, weight=1, minsize=100)  # Cột ô URL: co giãn nhưng không đẩy nút
         
-        ttk.Label(url_frame, text="URL trang web:").pack(side=tk.LEFT, padx=5)
+        ttk.Label(url_frame, text="URL trang web:").grid(row=0, column=0, padx=(0, 5), sticky=tk.W)
         
         self.url_var = tk.StringVar()
-        self.url_entry = ttk.Entry(url_frame, textvariable=self.url_var, width=50)
-        self.url_entry.pack(side=tk.LEFT, padx=5, fill=tk.X, expand=True)
+        self.url_entry = ttk.Entry(url_frame, textvariable=self.url_var, width=40)
+        self.url_entry.grid(row=0, column=1, padx=5, sticky=tk.EW)
         self.url_entry.insert(0, "https://translatesubtitles.co/")
         
         # Dropdown chọn ngôn ngữ dịch
-        ttk.Label(url_frame, text="Ngôn ngữ dịch:").pack(side=tk.LEFT, padx=5)
+        ttk.Label(url_frame, text="Ngôn ngữ dịch:").grid(row=0, column=2, padx=(10, 5), sticky=tk.W)
         
         # Danh sách ngôn ngữ phổ biến
         target_languages = ["Việt", "English", "中文", "日本語", "한국어", "Français", "Deutsch", "Español", "Português", "Русский"]
@@ -131,16 +133,16 @@ class SRTManagerApp:
             textvariable=self.target_language_var,
             values=target_languages,
             state="readonly",
-            width=15
+            width=12
         )
-        self.target_language_combo.pack(side=tk.LEFT, padx=5)
+        self.target_language_combo.grid(row=0, column=3, padx=5, sticky=tk.W)
         
         self.btn_open_page = ttk.Button(
             url_frame,
             text="Mở trang",
             command=self.open_translate_page
         )
-        self.btn_open_page.pack(side=tk.LEFT, padx=5)
+        self.btn_open_page.grid(row=0, column=4, padx=5, sticky=tk.W)
         
         # Nút đóng trình duyệt
         self.btn_close_browser = ttk.Button(
@@ -148,7 +150,7 @@ class SRTManagerApp:
             text="Đóng trình duyệt",
             command=self.close_browser
         )
-        self.btn_close_browser.pack(side=tk.LEFT, padx=5)
+        self.btn_close_browser.grid(row=0, column=5, padx=5, sticky=tk.W)
         
         # Frame chứa bảng danh sách file
         table_frame = ttk.Frame(self.root, padding="10")
@@ -233,7 +235,12 @@ class SRTManagerApp:
         
         if folder:
             self.folder_path = folder
-            self.label_folder.config(text=f"Folder: {os.path.basename(folder)}", foreground="black")
+            # Rút gọn tên folder khi hiển thị để không đẩy mất nút (tối đa 45 ký tự)
+            display_name = os.path.basename(folder)
+            max_len = 45
+            if len(display_name) > max_len:
+                display_name = display_name[: max_len - 3] + "..."
+            self.label_folder.config(text=f"Folder: {display_name}", foreground="black")
             self.load_srt_files()
     
     def load_srt_files(self):
@@ -288,6 +295,8 @@ class SRTManagerApp:
                 messagebox.showinfo("Thông báo", "Không tìm thấy file SRT nào trong folder này!")
             else:
                 messagebox.showinfo("Thành công", f"Đã tải {len(self.srt_files_data)} file SRT!")
+            # Cập nhật nút Mở trang / Tiếp tục (chọn folder mới, file chưa xử lý → vẫn "Tiếp tục" nếu trình duyệt đang mở)
+            self.update_open_button_text()
                 
         except Exception as e:
             messagebox.showerror("Lỗi", f"Không thể đọc folder:\n{str(e)}")
@@ -540,6 +549,7 @@ class SRTManagerApp:
             self.selected_files_list = []
             self.current_uploaded_filename = None
             self.initial_url = None
+            self.update_open_button_text()
             return
         
         try:
@@ -558,6 +568,7 @@ class SRTManagerApp:
                 self.current_uploaded_filename = None
                 self.initial_url = None
                 messagebox.showinfo("Thành công", "Đã đóng trình duyệt.")
+                self.update_open_button_text()
         except Exception as e:
             print(f"Lỗi khi đóng trình duyệt: {e}")
             self.driver = None
@@ -567,33 +578,59 @@ class SRTManagerApp:
             self.current_uploaded_filename = None
             self.initial_url = None
             messagebox.showerror("Lỗi", f"Không thể đóng trình duyệt:\n{str(e)}")
+            self.update_open_button_text()
+    
+    def update_open_button_text(self):
+        """Cập nhật chữ nút: 'Tiếp tục' khi đã mở trang và còn file lỗi hoặc file chưa xử lý"""
+        try:
+            has_error = any(f.get('processing_status') == 'Lỗi' for f in self.srt_files_data)
+            has_pending = any(f.get('processing_status') == 'Chưa xử lý' for f in self.srt_files_data)
+            if self.driver and self.is_driver_alive() and (has_error or has_pending):
+                self.btn_open_page.config(text="Tiếp tục")
+            else:
+                self.btn_open_page.config(text="Mở trang")
+        except Exception:
+            self.btn_open_page.config(text="Mở trang")
     
     def open_translate_page(self):
-        """Mở trang web và tự động upload file"""
-        # Kiểm tra xem trình duyệt đã mở chưa
+        """Mở trang web và tự động upload file, hoặc Tiếp tục xử lý các file lỗi"""
+        url = self.url_var.get().strip()
+        if not url or url == "https://":
+            messagebox.showwarning("Cảnh báo", "Vui lòng nhập URL hợp lệ!")
+            return
+        if not url.startswith(('http://', 'https://')):
+            url = 'https://' + url
+        
+        # Trình duyệt đã mở → nhấn "Tiếp tục": xử lý file lỗi trước, không có thì xử lý file chưa xử lý
         if self.driver and self.is_driver_alive():
+            error_files = [f for f in self.srt_files_data if f.get('processing_status') == 'Lỗi']
+            pending_files = [f for f in self.srt_files_data if f.get('processing_status') == 'Chưa xử lý' and f.get('selected', False)]
+            if error_files:
+                self.selected_files_list = list(error_files)
+                self.current_file_index = 0
+                self.current_uploaded_filename = None
+                for f in self.selected_files_list:
+                    f['processing_status'] = "Chưa xử lý"
+                    self.update_file_status_in_tree(f)
+                self.root.after(500, self.auto_upload_file)
+                return
+            if pending_files:
+                self.selected_files_list = list(pending_files)
+                self.current_file_index = 0
+                self.current_uploaded_filename = None
+                self.root.after(500, self.auto_upload_file)
+                return
             messagebox.showwarning(
-                "Cảnh báo", 
-                "Trình duyệt đã được mở!\n\nVui lòng đóng trình duyệt hiện tại trước khi mở trang mới.\n\nSử dụng nút 'Đóng trình duyệt' để đóng."
+                "Cảnh báo",
+                "Trình duyệt đã được mở!\n\nKhông còn file lỗi hoặc file chưa xử lý để tiếp tục.\nSử dụng nút 'Đóng trình duyệt' nếu muốn mở trang mới."
             )
             return
         
-        # Reset các biến khi mở trang mới để bắt đầu từ file đầu tiên
+        # Chưa mở trình duyệt: mở trang mới
         self.current_file_index = 0
         self.selected_files_list = []
         self.current_uploaded_filename = None
         
-        url = self.url_var.get().strip()
-        
-        if not url or url == "https://" :
-            messagebox.showwarning("Cảnh báo", "Vui lòng nhập URL hợp lệ!")
-            return
-        
-        # Kiểm tra URL hợp lệ
-        if not url.startswith(('http://', 'https://')):
-            url = 'https://' + url
-        
-        # Chạy trong thread riêng để không block GUI
         thread = threading.Thread(target=self._open_browser, args=(url,), daemon=True)
         thread.start()
     
@@ -743,7 +780,7 @@ class SRTManagerApp:
                 success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                 error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                 message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
             
         except Exception as e:
             print(f"Lỗi khi tự động upload file: {e}")
@@ -832,7 +869,7 @@ class SRTManagerApp:
                             success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                             error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                             message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                            self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                            self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
                         return
             
             if goog_te_combo:
@@ -984,7 +1021,7 @@ class SRTManagerApp:
                             success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                             error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                             message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                            self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                            self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
                         
                 except Exception as e:
                     print(f"Lỗi khi chọn option: {e}")
@@ -1034,7 +1071,7 @@ class SRTManagerApp:
                         success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                         error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                         message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                        self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                        self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
                 
         except Exception as e:
             error_msg = str(e)
@@ -1056,7 +1093,7 @@ class SRTManagerApp:
                 success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                 error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                 message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
     
     def check_tr_element(self):
         """Kiểm tra xem table có id là trasrt có dữ liệu không"""
@@ -1209,7 +1246,7 @@ class SRTManagerApp:
                     success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                     error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                     message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                    self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                    self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
                     
         except Exception as e:
             error_msg = str(e)
@@ -1231,7 +1268,7 @@ class SRTManagerApp:
                 success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                 error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                 message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
     
     def click_language_button(self):
         """Tìm và click nút có thẻ i với class fa fa-language"""
@@ -1290,7 +1327,7 @@ class SRTManagerApp:
                 success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                 error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                 message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
     
     def wait_for_success_msg(self):
         """Chờ thẻ h4 với class skiptranslate success-msg xuất hiện, sau đó click nút download"""
@@ -1358,7 +1395,7 @@ class SRTManagerApp:
                     success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
                     error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
                     message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-                    self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+                    self.root.after(0, lambda m=message: (messagebox.showinfo("Hoàn thành", m), self.update_open_button_text()))
             
         except Exception as e:
             print(f"Lỗi khi chờ success-msg: {e}")
@@ -1638,12 +1675,15 @@ class SRTManagerApp:
         # Kiểm tra xem còn file nào không
         if self.current_file_index >= len(self.selected_files_list):
             print("\n=== Đã xử lý xong tất cả các file! ===")
-            # Hiển thị thông báo hoàn thành
+            # Hiển thị thông báo hoàn thành và cập nhật nút thành "Tiếp tục" nếu còn file lỗi
             total_files = len(self.selected_files_list)
             success_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Thành công')
             error_count = sum(1 for f in self.selected_files_list if f.get('processing_status') == 'Lỗi')
             message = f"Đã xử lý xong tất cả {total_files} file!\n\nThành công: {success_count}\nLỗi: {error_count}"
-            self.root.after(0, lambda: messagebox.showinfo("Hoàn thành", message))
+            def _show_done_and_update():
+                messagebox.showinfo("Hoàn thành", message)
+                self.update_open_button_text()
+            self.root.after(0, _show_done_and_update)
             return
         
         # Đảm bảo đang ở trang ban đầu trước khi upload file tiếp theo

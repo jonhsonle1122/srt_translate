@@ -1,0 +1,26 @@
+# Bỏ qua khi build Docker
+.git
+.gitignore
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+venv
+.venv
+env
+.env
+*.log
+dist
+build
+*.spec
+run.bat
+run.ps1
+build.bat
+build.ps1
+BUILD_INSTRUCTIONS.md
+*.md
+.cursor
+.idea
+.vscode
